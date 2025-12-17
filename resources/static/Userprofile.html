@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile Upload</title>
+  <style>
+    body {
+      background: #f3f4f6;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px;
+    }
+
+    .container {
+      background-color: #fff;
+      padding: 30px 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 600px;
+    }
+
+    h2 {
+      margin-bottom: 25px;
+      color: #333;
+      text-align: center;
+    }
+
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 6px;
+      color: #444;
+    }
+
+    input[type="text"],
+    input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: border-color 0.3s;
+    }
+
+    input[type="text"]:focus,
+    input[type="file"]:focus {
+      border-color: #4f46e5;
+      outline: none;
+    }
+
+    button,
+    .back-button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button {
+      background-color: #4f46e5;
+      color: #fff;
+      transition: background-color 0.3s;
+    }
+
+    button:hover {
+      background-color: #4338ca;
+    }
+
+    .back-button {
+      background-color: #e5e7eb;
+      color: #111827;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .back-button:hover {
+      background-color: #d1d5db;
+    }
+
+    #statusMessage {
+      margin-top: 20px;
+      padding: 15px;
+      display: none;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    #statusMessage.success {
+      color: #155724;
+      background-color: #d4edda;
+      border: 1px solid #c3e6cb;
+    }
+
+    #statusMessage.error {
+      color: #721c24;
+      background-color: #f8d7da;
+      border: 1px solid #f5c6cb;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Upload Profile</h2>
+    <form id="profileForm">
+      <input type="hidden" name="userId" value="1" />
+
+      <label>Full Name:</label>
+      <input type="text" name="fullName" required />
+
+      <label>Phone Number:</label>
+      <input type="text" name="phoneNumber" required />
+
+      <label>Skills:</label>
+      <input type="text" name="skills" required />
+
+      <label>Experience:</label>
+      <input type="text" name="experience" required />
+
+      <label>Education:</label>
+      <input type="text" name="education" required />
+
+      <label>Resume (PDF):</label>
+      <input type="file" name="resume" accept=".pdf" />
+
+      <label>Profile Photo:</label>
+      <input type="file" name="profilePhoto" accept="image/*" />
+
+      <button type="submit">Submit</button>
+    </form>
+
+    <!-- ✅ Back to Dashboard Button -->
+    <a href="/user-dashboard.html" class="back-button">← Back to Dashboard</a>
+
+    <div id="statusMessage"></div>
+  </div>
+
+  <script>
+    document.getElementById('profileForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const form = e.target;
+      const formData = new FormData(form);
+      const messageBox = document.getElementById("statusMessage");
+
+      const userId = formData.get("userId");
+      if (!userId || isNaN(userId)) {
+        messageBox.textContent = "Invalid or missing userId";
+        messageBox.className = "error";
+        messageBox.style.display = "block";
+        return;
+      }
+
+      try {
+        const response = await fetch("http://localhost:8076/api/profile/save", {
+          method: "POST",
+          body: formData
+        });
+
+        const result = await response.text();
+        if (response.ok) {
+          messageBox.textContent = result;
+          messageBox.className = "success";
+        } else {
+          messageBox.textContent = "Error: " + result;
+          messageBox.className = "error";
+        }
+      } catch (error) {
+        messageBox.textContent = "Network error: " + error.message;
+        messageBox.className = "error";
+      }
+
+      messageBox.style.display = "block";
+    });
+  </script>
+</body>
+</html>
